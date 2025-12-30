@@ -1,0 +1,250 @@
+// ** React Imports
+import { SyntheticEvent, useState, useEffect, Fragment } from 'react'
+
+// ** MUI Imports
+import Box from '@mui/material/Box'
+import Chip from '@mui/material/Chip'
+import Fade from '@mui/material/Fade'
+import List from '@mui/material/List'
+import Paper from '@mui/material/Paper'
+import Popover from '@mui/material/Popover'
+import Typography from '@mui/material/Typography'
+import ListItemIcon from '@mui/material/ListItemIcon'
+import { styled, useTheme } from '@mui/material/styles'
+import ClickAwayListener from '@mui/material/ClickAwayListener'
+import MuiListItem, { ListItemProps } from '@mui/material/ListItem'
+import { useRouterState } from '@tanstack/react-router'
+
+// ** Third Party Imports
+import clsx from 'clsx'
+
+// ** Icon Imports
+import Icon from 'src/@core/components/icon'
+
+// ** Theme Config Import
+import themeConfig from 'src/configs/themeConfig'
+
+// ** Types
+import { NavGroup } from 'src/@core/layouts/types'
+import { Settings } from 'src/@core/context/settingsContext'
+
+// ** Custom Components Imports
+import HorizontalNavItems from './HorizontalNavItems'
+
+// ** Utils
+import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
+import { hasActiveChild } from 'src/@core/layouts/utils'
+
+interface Props {
+  item: NavGroup
+  settings: Settings
+  hasParent?: boolean
+}
+
+// ** Styled Components
+const ListItem = styled(MuiListItem)<ListItemProps>(({ theme }) => ({
+  cursor: 'pointer',
+  borderRadius: theme.shape.borderRadius,
+  '&:hover': {
+    background: theme.palette.action.hover
+  }
+}))
+
+const NavigationMenu = styled(Paper)(({ theme }) => ({
+  overflowY: 'auto',
+  padding: theme.spacing(2, 0),
+  maxHeight: 'calc(100vh - 13rem)',
+  backgroundColor: theme.palette.background.paper,
+  ...(themeConfig.menuTextTruncate ? { width: 250 } : { minWidth: 250 }),
+  '& > :not(:last-child)': {
+    marginBottom: theme.spacing(1)
+  },
+
+  '&::-webkit-scrollbar': {
+    width: 6
+  },
+  '&::-webkit-scrollbar-thumb': {
+    borderRadius: 20,
+    background: hexToRGBA(theme.palette.mode === 'light' ? '#B0ACB5' : '#575468', 0.6)
+  },
+  '&::-webkit-scrollbar-track': {
+    borderRadius: 20,
+    background: 'transparent'
+  },
+  '& .MuiList-root': {
+    paddingTop: 0,
+    paddingBottom: 0
+  },
+  '& .menu-group.Mui-selected': {
+    backgroundColor: theme.palette.action.hover
+  }
+}))
+
+const HorizontalNavGroup = (props: Props) => {
+  // ** Props
+  const { item, hasParent, settings } = props
+
+  // ** Hooks & Vars
+  const theme = useTheme()
+  const router = useRouterState()
+  const currentURL = router.location.pathname
+  const { skin, direction } = settings
+  const { navSubItemIcon, menuTextTruncate, horizontalMenuToggle, horizontalMenuAnimation } = themeConfig
+
+  // ** States
+  const [menuOpen, setMenuOpen] = useState<boolean>(false)
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null)
+
+  const handleGroupOpen = (event: SyntheticEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget)
+    setMenuOpen(true)
+  }
+
+  const handleGroupClose = () => {
+    setAnchorEl(null)
+    setMenuOpen(false)
+  }
+
+  const handleMenuToggleOnClick = (event: SyntheticEvent<HTMLElement>) => {
+    if (anchorEl) {
+      handleGroupClose()
+    } else {
+      handleGroupOpen(event)
+    }
+  }
+
+  useEffect(() => {
+    handleGroupClose()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentURL])
+
+  const icon = item.icon ? item.icon : navSubItemIcon
+  const toggleIcon = direction === 'rtl' ? 'tabler:chevron-left' : 'tabler:chevron-right'
+
+  const WrapperCondition = horizontalMenuToggle === 'click'
+  const MainWrapper = WrapperCondition ? ClickAwayListener : 'div'
+  const ChildWrapper = WrapperCondition ? 'div' : Fragment
+  const AnimationWrapper = horizontalMenuAnimation ? Fade : Fragment
+
+  return (
+    <>
+      {/* @ts-ignore */}
+      <MainWrapper {...(WrapperCondition ? { onClickAway: handleGroupClose } : { onMouseLeave: handleGroupClose })}>
+        <ChildWrapper>
+          <List component='div' sx={{ py: skin === 'bordered' ? 2.625 : 2.75 }}>
+            <ListItem
+              aria-haspopup='true'
+              {...(WrapperCondition ? {} : { onMouseEnter: handleGroupOpen })}
+              className={clsx('menu-group', { 'Mui-selected': hasActiveChild(item, currentURL) })}
+              {...(horizontalMenuToggle === 'click' ? { onClick: handleMenuToggleOnClick } : {})}
+              sx={{
+                ...(menuOpen ? { backgroundColor: 'action.hover' } : {}),
+                ...(!hasParent
+                  ? {
+                      '&.Mui-selected': {
+                        boxShadow: `0px 2px 6px ${hexToRGBA(theme.palette.primary.main, 0.48)}`,
+                        background: `linear-gradient(72.47deg, ${
+                          theme.direction === 'ltr'
+                            ? theme.palette.primary.main
+                            : hexToRGBA(theme.palette.primary.main, 0.7)
+                        } 22.16%, ${
+                          theme.direction === 'ltr'
+                            ? hexToRGBA(theme.palette.primary.main, 0.7)
+                            : theme.palette.primary.main
+                        } 76.47%)`,
+                        '& .MuiTypography-root, & .MuiListItemIcon-root, & svg': {
+                          color: 'common.white'
+                        }
+                      }
+                    }
+                  : { mx: 2, width: `calc(100% - ${theme.spacing(2 * 2)})` })
+              }}
+            >
+              <Box
+                sx={{
+                  gap: 2,
+                  width: '100%',
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between'
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                    ...(menuTextTruncate && { overflow: 'hidden' })
+                  }}
+                >
+                  <ListItemIcon sx={{ mr: 2, color: menuOpen ? 'text.primary' : 'text.secondary' }}>
+                    <Icon icon={icon} fontSize={icon === navSubItemIcon ? '0.625rem' : '1.375rem'} />
+                  </ListItemIcon>
+                  <Typography
+                    {...(menuTextTruncate && { noWrap: true })}
+                    sx={{ color: menuOpen ? 'text.primary' : 'text.secondary' }}
+                  >
+                    {item.title}
+                  </Typography>
+                </Box>
+                <Box
+                  sx={{ display: 'flex', alignItems: 'center', color: menuOpen ? 'text.secondary' : 'text.disabled' }}
+                >
+                  {item.badgeContent ? (
+                    <Chip
+                      size='small'
+                      label={item.badgeContent}
+                      color={item.badgeColor || 'primary'}
+                      sx={{
+                        mr: 2,
+                        height: 22,
+                        minWidth: 22,
+                        '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' }
+                      }}
+                    />
+                  ) : null}
+                  <Icon icon={hasParent ? toggleIcon : 'tabler:chevron-down'} fontSize='1.125rem' />
+                </Box>
+              </Box>
+            </ListItem>
+            <Popover
+              open={menuOpen}
+              anchorEl={anchorEl}
+              onClose={handleGroupClose}
+              anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: hasParent ? (direction === 'rtl' ? 'right' : 'left') : direction === 'rtl' ? 'right' : 'left'
+              }}
+              transformOrigin={{
+                vertical: 'top',
+                horizontal: hasParent ? (direction === 'rtl' ? 'left' : 'right') : direction === 'rtl' ? 'right' : 'left'
+              }}
+              sx={{
+                zIndex: theme.zIndex.appBar,
+                ...(hasParent ? { position: 'fixed !important' } : {})
+              }}
+            >
+              <AnimationWrapper {...(horizontalMenuAnimation && { in: menuOpen, timeout: { exit: 300, enter: 400 } })}>
+                <NavigationMenu
+                  sx={{
+                    ...(hasParent ? { overflowY: 'auto', overflowX: 'visible', maxHeight: 'calc(100vh - 21rem)' } : {}),
+                    ...(skin === 'bordered'
+                      ? { boxShadow: 0, border: `1px solid ${theme.palette.divider}` }
+                      : { boxShadow: 6 })
+                  }}
+                >
+                  <HorizontalNavItems {...props} hasParent horizontalNavItems={item.children} />
+                </NavigationMenu>
+              </AnimationWrapper>
+            </Popover>
+          </List>
+        </ChildWrapper>
+      </MainWrapper>
+    </>
+  )
+}
+
+export default HorizontalNavGroup
+
+

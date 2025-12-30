@@ -1,0 +1,144 @@
+{
+  "moduleGroup": "",
+  "modules": [
+    {
+      "moduleId": "admin-users",
+      "moduleName": "Admin Users",
+      "permissions": [
+        {
+          "id": "view-user-stats",
+          "name": "View user stats",
+          "operation": "view",
+          "checked": true
+        },
+        {
+          "id": "view-module",
+          "name": "View module",
+          "operation": "view",
+          "checked": true
+        },
+        {
+          "id": "view-user-account-details",
+          "name": "View user account details",
+          "operation": "view"
+        },
+        {
+          "id": "view-user-activity-log",
+          "name": "View user activity log",
+          "operation": "view"
+        },
+        {
+          "id": "view-user-device-log",
+          "name": "View user device log",
+          "operation": "view"
+        },
+        {
+          "id": "create-admin-user",
+          "name": "Create admin user",
+          "operation": "create"
+        },
+        {
+          "id": "edit-admin-user",
+          "name": "Edit admin user",
+          "operation": "update"
+        },
+        {
+          "id": "send-password-link",
+          "name": "Send password link",
+          "operation": "update"
+        },
+        {
+          "id": "change-user-password",
+          "name": "Change user password",
+          "operation": "update"
+        },
+        {
+          "id": "view-customer-1",
+          "name": "View customer",
+          "operation": "update"
+        },
+        {
+          "id": "view-customer-2",
+          "name": "View customer",
+          "operation": "update"
+        },
+        {
+          "id": "view-customer-3",
+          "name": "View customer",
+          "operation": "update"
+        }
+      ]
+    },
+    {
+      "moduleId": "module-name-1",
+      "moduleName": "{Module Name 1}",
+      "permissions": [
+        {
+          "id": "view-customer-v1-1",
+          "name": "View customer",
+          "operation": "view"
+        },
+        {
+          "id": "view-customer-v1-2",
+          "name": "View customer",
+          "operation": "view"
+        },
+        {
+          "id": "view-customer-v1-3",
+          "name": "View customer",
+          "operation": "view"
+        },
+        {
+          "id": "view-customer-v1-4",
+          "name": "View customer",
+          "operation": "view"
+        },
+        {
+          "id": "view-customer-c1-1",
+          "name": "View customer",
+          "operation": "create"
+        },
+        {
+          "id": "view-customer-c1-2",
+          "name": "View customer",
+          "operation": "create"
+        },
+        {
+          "id": "view-customer-c1-3",
+          "name": "View customer",
+          "operation": "create"
+        },
+        {
+          "id": "view-customer-u1-1",
+          "name": "View customer",
+          "operation": "update"
+        },
+        {
+          "id": "view-customer-u1-2",
+          "name": "View customer",
+          "operation": "update"
+        },
+        {
+          "id": "view-customer-u1-3",
+          "name": "View customer",
+          "operation": "update"
+        },
+        {
+          "id": "view-customer-d1-1",
+          "name": "View customer",
+          "operation": "delete"
+        },
+        {
+          "id": "view-customer-e1-1",
+          "name": "View customer",
+          "operation": "export"
+        },
+        {
+          "id": "view-customer-i1-1",
+          "name": "View customer",
+          "operation": "import"
+        }
+      ]
+    }
+  ]
+}
