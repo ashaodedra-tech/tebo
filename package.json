@@ -21,7 +21,7 @@
     "@tanstack/react-router": "^1.136.18",
     "@tanstack/router-devtools": "^1.136.18",
     "@tanstack/router-vite-plugin": "^1.136.18",
-    "@tebo-frontend/tebo-ui-components": "^0.1.13",
+    "@tebo-frontend/tebo-ui-components": "^0.1.14",
     "axios": "^1.13.2",
     "clsx": "^2.1.1",
     "flatpickr": "^4.6.13",

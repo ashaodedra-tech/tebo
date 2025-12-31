@@ -1,11 +1,11 @@
-import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import Typography from "@mui/material/Typography";
-import MenuItem from "@mui/material/MenuItem";
-import { TextField, Select } from "@tebo-frontend/tebo-ui-components";
-import { Grid } from "@mui/material";
-import { Controller, useFormContext } from "react-hook-form";
-import { PermissionDetailsFormProps } from "src/types/admin/permission.types";
+import Box from '@mui/material/Box';
+import Card from '@mui/material/Card';
+import Typography from '@mui/material/Typography';
+import MenuItem from '@mui/material/MenuItem';
+import { TextField, Select } from '@tebo-frontend/tebo-ui-components';
+import { Grid } from '@mui/material';
+import { Controller, useFormContext } from 'react-hook-form';
+import { PermissionDetailsFormProps } from 'src/types/admin/permission.types';
 
 function PermissionDetailsForm({
   modules,
@@ -13,18 +13,22 @@ function PermissionDetailsForm({
   modulesLoading,
   isViewMode = false,
 }: PermissionDetailsFormProps) {
-  const { control, formState: { errors }, watch } = useFormContext();
-  const description = watch("description") || "";
+  const {
+    control,
+    formState: { errors },
+    watch,
+  } = useFormContext();
+  const description = watch('description') || '';
 
   return (
     <Box
       sx={{
-        display: "flex",
-        flexDirection: { xs: "column", md: "row" },
+        display: 'flex',
+        flexDirection: { xs: 'column', md: 'row' },
         gap: 4,
-        position: "relative",
+        position: 'relative',
         zIndex: 1,
-        "& .MuiPopover-root": {
+        '& .MuiPopover-root': {
           zIndex: 1300, // Ensure dropdowns appear above other content
         },
       }}
@@ -33,12 +37,12 @@ function PermissionDetailsForm({
       <Card
         sx={{
           p: 6,
-          flex: { xs: "1 1 auto", md: "2 1 0%" },
-          position: "relative",
-          overflow: "visible", // Allow dropdown to overflow card boundaries
+          flex: { xs: '1 1 auto', md: '2 1 0%' },
+          position: 'relative',
+          overflow: 'visible', // Allow dropdown to overflow card boundaries
         }}
       >
-        <Typography variant="h5" sx={{ mb: 4, color: "text.disabled" }}>
+        <Typography variant="h5" sx={{ mb: 4, color: 'text.disabled' }}>
           Details
         </Typography>
         <Grid container spacing={4}>
@@ -72,7 +76,7 @@ function PermissionDetailsForm({
               control={control}
               render={({ field }) => (
                 <Select
-                  label="Module"
+                  label="Module Group"
                   required
                   value={field.value}
                   onChange={(e) => {
@@ -125,13 +129,13 @@ function PermissionDetailsForm({
       <Card
         sx={{
           p: 6,
-          flex: { xs: "1 1 auto", md: "1 1 0%" },
-          alignSelf: { xs: "stretch", md: "flex-start" },
-          position: "relative",
+          flex: { xs: '1 1 auto', md: '1 1 0%' },
+          alignSelf: { xs: 'stretch', md: 'flex-start' },
+          position: 'relative',
           zIndex: 0, // Lower z-index so dropdowns can appear above
         }}
       >
-        <Typography variant="h5" sx={{ mb: 4, color: "text.disabled" }}>
+        <Typography variant="h5" sx={{ mb: 4, color: 'text.disabled' }}>
           Status
         </Typography>
         <Grid container spacing={4}>

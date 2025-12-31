@@ -1,13 +1,10 @@
-import { httpClient, ApiResponse, buildParams } from "src/api";
-
-const USER_PERMISSIONS_API_BASE =
-  "https://ybr5obx5pj.execute-api.us-east-1.amazonaws.com/admin";
+import { httpClient, ApiResponse, buildParams, API_ENDPOINTS } from 'src/api';
 
 export interface UserPermissionsGetAllParams {
   page: number;
   pageSize: number;
   sortBy?: string;
-  sortOrder?: "asc" | "desc";
+  sortOrder?: 'asc' | 'desc';
   name?: string;
   status?: string;
 }
@@ -30,6 +27,18 @@ export interface UserPermissionStatus {
   status: string;
 }
 
+// New API payload format
+export interface CreateUserPermissionApiPayload {
+  Name: string;
+  Description: string;
+  ModuleGroupId: string;
+  StatusId: string;
+  PermissionOperations: Array<{
+    OperationId: string;
+  }>;
+}
+
+// Legacy payload format (for internal use if needed)
 export interface CreateUserPermissionPayload {
   name: string;
   module: string;
@@ -45,11 +54,15 @@ export interface CreateUserPermissionPayload {
 }
 
 export interface CreateUserPermissionResponse {
-  id: string;
-  name: string;
-  module: string;
-  desc: string;
-  status: string;
+  // id: string;
+  // name?: string;
+  // Name?: string;
+  // module?: string;
+  // desc?: string;
+  // status?: string;
+  // data: {
+  permissionId: string;
+  // };
 }
 
 export interface UpdateUserPermissionPayload {
@@ -66,85 +79,69 @@ export interface UpdateUserPermissionPayload {
   }>;
 }
 
+// GetById Response (for VIEW/EDIT mode)
 export interface GetUserPermissionResponse {
-  id: string;
+  permissionId: string;
   name: string;
-  module: string;
-  desc: string;
-  status: string;
-  access?: Array<{
-    moduleid: string;
-    access: Array<{
-      operationid: string;
-      operationtypeid: string;
+  description: string;
+  moduleGroupId: string;
+  moduleGroup?: string; // Module name - added by backend
+  statusId: string;
+  status?: string; // Status name - added by backend
+  modules: Array<{
+    module: string;
+    operations: Array<{
+      operationId: string;
+      operation: string;
+      operationType: string;
+      hasAccess: boolean;
+      permissionOperationId?: string; // Only present if hasAccess is true
     }>;
   }>;
 }
 
-// Mock storage for permissions (simulating a database)
-const mockPermissionsStorage: Record<string, GetUserPermissionResponse> = {
-  "perm-1": {
-    id: "perm-1",
-    name: "Customer - Viewer",
-    module: "Customers",
-    desc: "User can only view the customer module.",
-    status: "Active",
-  },
-};
+// Permission Operations API Response (for CREATE mode - already grouped by module)
+export interface PermissionOperationApiItem {
+  operationId: string;
+  operation: string;
+  operationType: string;
+}
 
-// Mock API function - Replace this with actual API call when ready
-// TODO: Replace mockCreate with actual API call
-const mockCreate = async (
-  payload: CreateUserPermissionPayload
-): Promise<ApiResponse<CreateUserPermissionResponse>> => {
-  // Simulate API delay
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+export interface PermissionModuleApiItem {
+  moduleId: string;
+  module: string;
+  operations: PermissionOperationApiItem[];
+}
 
-  const id = `perm-${Date.now()}`;
-  const response: CreateUserPermissionResponse = {
-    id,
-    name: payload.name,
-    module: payload.module,
-    desc: payload.desc,
-    status: payload.status,
-  };
+export interface PermissionOperationsApiResponse {
+  success: boolean;
+  message: string;
+  data: PermissionModuleApiItem[];
+}
 
-  // Store in mock storage
-  mockPermissionsStorage[id] = response;
+// Internal types for component usage
+export interface PermissionOperation {
+  id: string;
+  name: string;
+  operation: string;
+  operationId?: string;
+  operationTypeId?: string;
+  permissionOperationId?: string; // For update operations
+}
 
-  // Mock successful response
-  return {
-    data: response,
-    message: "Permission created successfully",
-    success: true,
-  };
-};
+export interface PermissionModuleOperation {
+  moduleId: string;
+  moduleName: string;
+  permissions: PermissionOperation[];
+}
 
-// Mock API function for getting a permission by ID
-const mockGetById = async (
-  id: string
-): Promise<ApiResponse<GetUserPermissionResponse>> => {
-  // Simulate API delay
-  await new Promise((resolve) => setTimeout(resolve, 500));
-
-  const permission = mockPermissionsStorage[id];
-
-  if (!permission) {
-    return {
-      data: null,
-      message: "Permission not found",
-      success: false,
-    };
-  }
-
-  return {
-    data: permission,
-    message: "Permission retrieved successfully",
-    success: true,
-  };
-};
+export interface PermissionOperationsResponse {
+  moduleGroup: string;
+  modules: PermissionModuleOperation[];
+}
 
 // Mock API function for updating a permission
+// TODO: Replace with actual API call when ready
 const mockUpdate = async (
   id: string,
   payload: UpdateUserPermissionPayload
@@ -152,31 +149,19 @@ const mockUpdate = async (
   // Simulate API delay
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
-  const existingPermission = mockPermissionsStorage[id];
-
-  if (!existingPermission) {
-    return {
-      data: null,
-      message: "Permission not found",
-      success: false,
-    };
-  }
-
+  // Mock response - replace with actual API call
   const updatedPermission: GetUserPermissionResponse = {
-    id,
+    permissionId: id,
     name: payload.name,
-    module: payload.module,
-    desc: payload.desc,
-    status: payload.status,
-    access: payload.access,
+    description: payload.desc || '',
+    moduleGroupId: '',
+    statusId: '',
+    modules: [],
   };
-
-  // Update in mock storage
-  mockPermissionsStorage[id] = updatedPermission;
 
   return {
     data: updatedPermission,
-    message: "Permission updated successfully",
+    message: 'Permission updated successfully',
     success: true,
   };
 };
@@ -184,7 +169,7 @@ const mockUpdate = async (
 export const UserPermissionsService = {
   getAll: (params: UserPermissionsGetAllParams) =>
     httpClient.get<any, ApiResponse<UserPermissionsGetAllData>>(
-      `${USER_PERMISSIONS_API_BASE}/userpermission/v1/getall`,
+      API_ENDPOINTS.USER_PERMISSION_GET_ALL,
       {
         params: buildParams({
           page: params.page,
@@ -196,46 +181,48 @@ export const UserPermissionsService = {
         }),
       }
     ),
+
   getStatuses: () =>
     httpClient.get<any, ApiResponse<UserPermissionStatus[]>>(
-      `${USER_PERMISSIONS_API_BASE}/userpermissionstatus/v1/get`
+      API_ENDPOINTS.USER_PERMISSION_GET_STATUSES
     ),
-  // Mock create function - Replace with actual API call when ready
-  // TODO: Change this to use httpClient.post when API is ready
-  create: mockCreate,
-  // Mock get by ID function - Replace with actual API call when ready
-  // TODO: Change this to use httpClient.get when API is ready
-  getById: mockGetById,
+
+  getPermissionOperations: (moduleGroupId: string) =>
+    httpClient.get<any, ApiResponse<PermissionOperationsApiResponse>>(
+      API_ENDPOINTS.PERMISSION_OPERATIONS(moduleGroupId)
+    ),
+
+  // Create user permission with API format
+  create: async (
+    payload: CreateUserPermissionApiPayload
+  ): Promise<ApiResponse<CreateUserPermissionResponse>> => {
+    return httpClient.post<any, ApiResponse<CreateUserPermissionResponse>>(
+      API_ENDPOINTS.USER_PERMISSION_CREATE,
+      payload
+    );
+  },
+
+  // Get user permission by ID
+  getById: (id: string) =>
+    httpClient.get<any, ApiResponse<GetUserPermissionResponse>>(
+      API_ENDPOINTS.USER_PERMISSION_GET_BY_ID(id)
+    ),
   // Mock update function - Replace with actual API call when ready
   // TODO: Change this to use httpClient.put when API is ready
   update: mockUpdate,
   // When API is ready, uncomment below and remove mock functions:
   // create: (payload: CreateUserPermissionPayload) =>
   //   httpClient.post<any, ApiResponse<CreateUserPermissionResponse>>(
-  //     `${USER_PERMISSIONS_API_BASE}/userpermission/v1/create`,
+  //     API_ENDPOINTS.USER_PERMISSION_CREATE,
   //     payload
   //   ),
   // getById: (id: string) =>
   //   httpClient.get<any, ApiResponse<GetUserPermissionResponse>>(
-  //     `${USER_PERMISSIONS_API_BASE}/userpermission/v1/${id}`
+  //     API_ENDPOINTS.USER_PERMISSION_GET_BY_ID(id)
   //   ),
   // update: (id: string, payload: UpdateUserPermissionPayload) =>
   //   httpClient.put<any, ApiResponse<GetUserPermissionResponse>>(
-  //     `${USER_PERMISSIONS_API_BASE}/userpermission/v1/${id}`,
+  //     API_ENDPOINTS.USER_PERMISSION_UPDATE(id),
   //     payload
   //   ),
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-

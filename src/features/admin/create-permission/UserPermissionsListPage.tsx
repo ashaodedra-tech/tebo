@@ -1,33 +1,33 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import {
   DataGrid,
   type DataGridColumn,
   type DataGridPagination,
-} from "@tebo-frontend/tebo-ui-components";
-import Card from "@mui/material/Card";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import TableHeaderWithFilters from "src/@core/components/common/TableHeaderWithFilters";
-import PageHeaderTitle from "src/@core/components/common/PageHeaderTitle";
-import { usePermissions } from "./usePermissions";
-import { UserStatusType } from "src/types/types";
-import CustomChip from "src/@core/components/mui/chip";
-import { alpha } from "@mui/system";
-import { useHeaderStore } from "src/stores";
-import { useRouteTitle } from "src/@core/hooks/useRouteTitle";
+} from '@tebo-frontend/tebo-ui-components';
+import Card from '@mui/material/Card';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+import TableHeaderWithFilters from 'src/@core/components/common/TableHeaderWithFilters';
+import PageHeaderTitle from 'src/@core/components/common/PageHeaderTitle';
+import { usePermissions } from './usePermissions';
+import { UserStatusType } from 'src/types/types';
+import CustomChip from 'src/@core/components/mui/chip';
+import { alpha } from '@mui/system';
+import { useHeaderStore } from 'src/stores';
+import { useRouteTitle } from 'src/@core/hooks/useRouteTitle';
 
 const userStatusObj: UserStatusType = {
-  Active: "success",
-  pending: "warning",
-  Inactive: "secondary",
+  Active: 'success',
+  pending: 'warning',
+  Inactive: 'secondary',
 };
 
 function UserPermissionsListPage() {
   const navigate = useNavigate();
   const { setTitle } = useHeaderStore();
-  const [searchValue, setSearchValue] = useState("");
-  const [debouncedSearchValue, setDebouncedSearchValue] = useState("");
+  const [searchValue, setSearchValue] = useState('');
+  const [debouncedSearchValue, setDebouncedSearchValue] = useState('');
   const [statusFilter, setStatusFilter] = useState<(string | number)[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -62,29 +62,33 @@ function UserPermissionsListPage() {
   };
 
   const handleCreateClick = () => {
-    setTitle("Create User Permission");
-    navigate({ to: "/admin/user-permissions/create" });
+    setTitle('Create User Permission');
+    navigate({ to: '/admin/user-permissions/create' });
+  };
+
+  const handleRowClick = (row: any) => {
+    navigate({
+      to: '/admin/user-permissions/$id',
+      params: { id: row.id.toString() },
+    });
   };
 
   const columns: DataGridColumn[] = [
     {
-      field: "name",
-      headerName: "PERMISSION NAME",
+      field: 'name',
+      headerName: 'PERMISSION NAME',
       minWidth: 240,
       maxWidth: 240,
-      filter: { type: "none" },
+      filter: { type: 'none' },
       renderCell: (value: any) => (
-        <Typography
-          variant="h6"
-          sx={{ color: "text.secondary", fontWeight: 400 }}
-        >
+        <Typography variant="h6" sx={{ color: 'text.secondary', fontWeight: 400 }}>
           {value}
         </Typography>
       ),
     },
     {
-      field: "module",
-      headerName: "MODULE",
+      field: 'module',
+      headerName: 'MODULE',
       minWidth: 236,
       maxWidth: 236,
       renderCell: (value: any) => (
@@ -94,20 +98,19 @@ function UserPermissionsListPage() {
           size="small"
           label={value}
           sx={{
-            backgroundColor: (theme) =>
-              alpha(theme.palette.customColors.greyDark, 0.16),
+            backgroundColor: (theme) => alpha(theme.palette.customColors.greyDark, 0.16),
             color: (theme) => theme.palette.customColors.greyDark,
           }}
         />
       ),
     },
     {
-      field: "status",
-      headerName: "STATUS",
+      field: 'status',
+      headerName: 'STATUS',
       minWidth: 117,
       // maxWidth: 117,
       filter: {
-        type: "dropdown",
+        type: 'dropdown',
         options: statuses,
         selectedValues: statusFilter,
         onChange: setStatusFilter,
@@ -121,7 +124,7 @@ function UserPermissionsListPage() {
             size="small"
             label={value}
             color={userStatusObj[value]}
-            sx={{ textTransform: "capitalize" }}
+            sx={{ textTransform: 'capitalize' }}
           />
         );
       },
@@ -168,6 +171,7 @@ function UserPermissionsListPage() {
           pagination={pagination}
           rowColorMode="striped"
           autoHeight={false}
+          onRowClick={handleRowClick}
           // sx={{ flex: 1, minHeight: 0 }}
         />
       </Card>

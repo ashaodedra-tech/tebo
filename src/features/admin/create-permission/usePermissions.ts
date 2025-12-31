@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { UserPermissionsService } from "src/api";
-import type { UserPermission, PermissionFilter } from "src/types/admin/permission.types";
+import { useQuery } from '@tanstack/react-query';
+import { UserPermissionsService } from 'src/api';
+import type { UserPermission, PermissionFilter } from 'src/types/admin/permission.types';
 
 const toStatusId = (status: string) => status.trim().toLowerCase();
 
@@ -10,16 +10,15 @@ export const usePermissions = (
   pagination: { page: number; pageSize: number }
 ) => {
   const statusFilter = filters.status ?? [];
-  const statusParam =
-    statusFilter.length > 0 ? statusFilter.map(String).join(",") : undefined;
+  const statusParam = statusFilter.length > 0 ? statusFilter.map(String).join(',') : undefined;
   const nameParam = searchValue?.trim() ? searchValue.trim() : undefined;
 
   const statusesQuery = useQuery({
-    queryKey: ["userPermissionStatuses"],
+    queryKey: ['userPermissionStatuses'],
     queryFn: async () => {
       const res = await UserPermissionsService.getStatuses();
       return (res.data ?? []).map((s) => ({
-        id: toStatusId(s.status),
+        id: s.id,
         label: s.status,
       }));
     },
@@ -27,13 +26,7 @@ export const usePermissions = (
   });
 
   const query = useQuery({
-    queryKey: [
-      "userPermissions",
-      pagination.page,
-      pagination.pageSize,
-      nameParam,
-      statusParam,
-    ],
+    queryKey: ['userPermissions', pagination.page, pagination.pageSize, nameParam, statusParam],
     queryFn: async () => {
       const res = await UserPermissionsService.getAll({
         page: pagination.page,
@@ -49,7 +42,7 @@ export const usePermissions = (
           id: item.id,
           name: item.name,
           module: item.module,
-          status: item.status as UserPermission["status"],
+          status: item.status as UserPermission['status'],
         })),
         totalCount: res.data.totalCount,
       };
@@ -71,17 +64,3 @@ export const usePermissions = (
     error: query.error,
   };
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-

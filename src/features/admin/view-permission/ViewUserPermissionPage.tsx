@@ -1,48 +1,51 @@
-import { useState, useEffect } from "react";
-import Box from "@mui/material/Box";
-import { Button, Tabs } from "@tebo-frontend/tebo-ui-components";
-import { useParams, useNavigate } from "@tanstack/react-router";
-import { useForm, FormProvider } from "react-hook-form";
-import PageHeaderTitle from "src/@core/components/common/PageHeaderTitle";
-import { useRouteTitle } from "src/@core/hooks/useRouteTitle";
-import PermissionDetailsForm from "../components/PermissionDetailsForm";
-import AccessPermissionsStep from "../components/AccessPermissions";
-import { useModules } from "../create-permission/useModules";
-import { usePermissions } from "../create-permission/usePermissions";
-import Icon from "src/@core/components/icon";
-import { useHeaderStore } from "src/stores";
-import OptionsMenu from "src/@core/components/option-menu";
-import { OptionType } from "src/@core/components/option-menu/types";
-import { UserPermissionsService } from "src/api/services/userPermissions.service";
+import { useState, useEffect } from 'react';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import { Button, Tabs } from '@tebo-frontend/tebo-ui-components';
+import { useParams, useNavigate } from '@tanstack/react-router';
+import { useForm, FormProvider } from 'react-hook-form';
+import PageHeaderTitle from 'src/@core/components/common/PageHeaderTitle';
+import PermissionDetailsForm from '../components/PermissionDetailsForm';
+import AccessPermissionsStep from '../components/AccessPermissions';
+import Icon from 'src/@core/components/icon';
+import { useHeaderStore } from 'src/stores';
+import OptionsMenu from 'src/@core/components/option-menu';
+import { OptionType } from 'src/@core/components/option-menu/types';
+import { PermissionsData } from 'src/types/admin/permission.types';
+import { useUserPermission } from './useUserPermission';
+import { transformGetByIdResponseToPermissionsData } from '../utils/permissionTransformers';
 
 function ViewUserPermissionPage() {
-  const { id } = useParams({ from: "/admin/user-permissions/$id" });
+  const { id } = useParams({ from: '/admin/user-permissions/$id' });
   const navigate = useNavigate();
   const { setBackArrow } = useHeaderStore();
-  const [activeTab, setActiveTab] = useState<string>("details");
-  const [isLoading, setIsLoading] = useState(false);
-  const [permissionName, setPermissionName] = useState<string>("");
-  const [module, setModule] = useState<string>("");
+  const [activeTab, setActiveTab] = useState<string>('details');
+  const [permissionName, setPermissionName] = useState<string>('');
+  const [module, setModule] = useState<string>('');
+  const [permissionOperationsData, setPermissionOperationsData] = useState<PermissionsData | null>(
+    null
+  );
+  const { setTitle } = useHeaderStore();
 
   // Initialize form for view mode (read-only)
   const formMethods = useForm({
     defaultValues: {
-      permissionName: "",
-      module: "",
-      description: "",
-      status: "Active",
+      permissionName: '',
+      module: '',
+      description: '',
+      status: 'Active',
     },
   });
 
   const { reset } = formMethods;
 
   // Auto-set title from route staticData
-  useRouteTitle();
+  // useRouteTitle();
 
   // Enable back arrow and set navigation handler
   useEffect(() => {
     setBackArrow(true, () => {
-      navigate({ to: "/admin/user-permissions" });
+      navigate({ to: '/admin/user-permissions' });
     });
 
     // Cleanup: disable back arrow when component unmounts
@@ -51,37 +54,52 @@ function ViewUserPermissionPage() {
     };
   }, [navigate, setBackArrow]);
 
-  // Load permission data
-  useEffect(() => {
-    if (id) {
-      setIsLoading(true);
-      UserPermissionsService.getById(id)
-        .then((response) => {
-          if (response.success && response.data) {
-            const data = response.data;
-            const formData = {
-              permissionName: data.name,
-              module: data.module,
-              description: data.desc || "",
-              status: data.status,
-            };
-            setPermissionName(data.name);
-            setModule(data.module);
-            // Reset form with loaded data
-            reset(formData);
-          }
-        })
-        .catch((error) => {
-          console.error("Error loading permission:", error);
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
-    }
-  }, [id, reset]);
+  // Use React Query to fetch permission data
+  const {
+    data: permissionData,
+    isLoading: isPermissionLoading,
+    error: permissionError,
+  } = useUserPermission(id);
 
-  const { data: modules = [], isLoading: modulesLoading } = useModules();
-  const { statuses } = usePermissions("", {}, { page: 1, pageSize: 10 });
+  // Update form and state when permission data is loaded
+  useEffect(() => {
+    if (permissionData) {
+      // Use module name from API response, fallback to first module name if not provided
+      const moduleName = permissionData.moduleGroup as string;
+
+      // Use status name from API response, fallback to statusId if not provided
+      const statusName = permissionData.status;
+
+      const formData = {
+        permissionName: permissionData.name,
+        module: moduleName,
+        description: permissionData.description || '',
+        status: statusName,
+      };
+      setTitle(permissionData.name);
+      setPermissionName(permissionData.name);
+      setModule(moduleName);
+
+      // Transform operations data for AccessPermissionsStep
+      // In view mode, we don't need modules list since we're just displaying
+      const transformedData = transformGetByIdResponseToPermissionsData(
+        permissionData,
+        moduleName,
+        [] // Empty array since we don't need moduleId matching in view mode
+      );
+      setPermissionOperationsData(transformedData);
+
+      // Reset form with loaded data
+      reset(formData);
+    }
+  }, [permissionData, reset, setTitle]);
+
+  // Handle error state
+  useEffect(() => {
+    if (permissionError) {
+      console.error('Error loading permission:', permissionError);
+    }
+  }, [permissionError]);
 
   const handleEdit = () => {
     navigate({ to: `/admin/user-permissions/${id}/edit` });
@@ -97,14 +115,14 @@ function ViewUserPermissionPage() {
 
   const menuOptions: OptionType[] = [
     {
-      text: "Export as CSV",
+      text: 'Export as CSV',
       icon: <Icon icon="tabler:file-export" fontSize={20} />,
       menuItemProps: {
         onClick: handleExportCSV,
       },
     },
     {
-      text: "Export as XLSX",
+      text: 'Export as XLSX',
       icon: <Icon icon="tabler:file-excel" fontSize={20} />,
       menuItemProps: {
         onClick: handleExportXLSX,
@@ -116,18 +134,18 @@ function ViewUserPermissionPage() {
     <>
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
           mb: { xs: 2, md: 0 },
         }}
       >
         <PageHeaderTitle title={permissionName} sx={{ mb: 0 }} />
         <Box
           sx={{
-            display: { xs: "flex", md: "none" },
+            display: { xs: 'flex', md: 'none' },
             gap: 2,
-            alignItems: "center",
+            alignItems: 'center',
           }}
         >
           <Button variant="outlined" onClick={handleEdit} size="small">
@@ -135,19 +153,19 @@ function ViewUserPermissionPage() {
           </Button>
           <OptionsMenu
             options={menuOptions}
-            menuProps={{ sx: { "& .MuiMenuItem-root svg": { mr: 2 } } }}
+            menuProps={{ sx: { '& .MuiMenuItem-root svg': { mr: 2 } } }}
             iconButtonProps={{
-              sx: { color: "text.secondary" },
-              "aria-label": "more options",
+              sx: { color: 'text.secondary' },
+              'aria-label': 'more options',
             }}
           />
         </Box>
       </Box>
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
           mb: 0,
         }}
       >
@@ -155,13 +173,13 @@ function ViewUserPermissionPage() {
           <Tabs
             tabs={[
               {
-                value: "details",
-                label: "Permission Details",
+                value: 'details',
+                label: 'Permission Details',
                 content: null, // Not used when renderContentOutside is true
               },
               {
-                value: "access",
-                label: "Access Permissions",
+                value: 'access',
+                label: 'Access Permissions',
                 content: null, // Not used when renderContentOutside is true
               },
             ]}
@@ -173,9 +191,9 @@ function ViewUserPermissionPage() {
         </Box>
         <Box
           sx={{
-            display: { xs: "none", md: "flex" },
+            display: { xs: 'none', md: 'flex' },
             gap: 2,
-            alignItems: "center",
+            alignItems: 'center',
           }}
         >
           <Button variant="outlined" onClick={handleEdit}>
@@ -183,33 +201,51 @@ function ViewUserPermissionPage() {
           </Button>
           <OptionsMenu
             options={menuOptions}
-            menuProps={{ sx: { "& .MuiMenuItem-root svg": { mr: 2 } } }}
+            menuProps={{ sx: { '& .MuiMenuItem-root svg': { mr: 2 } } }}
             iconButtonProps={{
-              sx: { color: "text.secondary" },
-              "aria-label": "more options",
+              sx: { color: 'text.secondary' },
+              'aria-label': 'more options',
             }}
           />
         </Box>
       </Box>
 
-      <Box sx={{ width: "100%", mt: 4 }}>
-        {activeTab === "details" && (
-          <FormProvider {...formMethods}>
-            <PermissionDetailsForm
-              modules={modules}
-              statuses={statuses}
-              modulesLoading={modulesLoading || isLoading}
-              isViewMode={true}
-            />
-          </FormProvider>
-        )}
+      <Box sx={{ width: '100%', mt: 4 }}>
+        {isPermissionLoading ? (
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              minHeight: 400,
+            }}
+          >
+            <CircularProgress />
+          </Box>
+        ) : (
+          <>
+            {activeTab === 'details' && (
+              <FormProvider {...formMethods}>
+                <PermissionDetailsForm
+                  modules={[]} // Not needed in view mode - fields are disabled
+                  statuses={[]} // Not needed in view mode - fields are disabled
+                  modulesLoading={false} // Not needed in view mode - fields are disabled
+                  isViewMode={true}
+                />
+              </FormProvider>
+            )}
 
-        {activeTab === "access" && (
-          <AccessPermissionsStep
-            moduleGroupName={module}
-            onPermissionsChange={() => {}}
-            isViewMode={true}
-          />
+            {activeTab === 'access' && (
+              <AccessPermissionsStep
+                moduleGroupName={module}
+                modules={[]} // Not needed in view mode - uses initialOperations
+                permissions={permissionOperationsData}
+                // initialOperations={permissionOperationsData}
+                onPermissionsChange={() => {}}
+                isViewMode={true}
+              />
+            )}
+          </>
         )}
       </Box>
     </>

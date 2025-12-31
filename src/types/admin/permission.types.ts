@@ -1,11 +1,12 @@
 // Permission related types
 
-// Permission for access permissions step (with checked and operation)
+// Permission for access permissions step (matches API structure + checked field)
 export interface Permission {
-  id: string;
-  name: string;
-  checked?: boolean;
+  operationId: string;
   operation: string;
+  operationType: string;
+  checked?: boolean; // Added for UI state, not from API
+  permissionOperationId?: string; // For update operations (VIEW/EDIT mode)
 }
 
 // User Permission for list/table view (with module and status)
@@ -13,7 +14,7 @@ export interface UserPermission {
   id: string;
   name: string;
   module: string;
-  status: "active" | "inactive";
+  status: 'active' | 'inactive';
 }
 
 // Permission filter and pagination types
@@ -28,8 +29,8 @@ export interface PermissionPagination {
 
 export interface PermissionModule {
   moduleId: string;
-  moduleName: string;
-  permissions: Permission[];
+  module: string; // Keep same as API
+  operations: Permission[]; // Keep same as API (was "permissions")
 }
 
 export interface PermissionsData {
@@ -38,12 +39,17 @@ export interface PermissionsData {
 }
 
 // Component Props Types
-export type CheckboxState = boolean | "indeterminate";
+export type CheckboxState = boolean | 'indeterminate';
 
 export interface AccessPermissionsStepProps {
   moduleGroupName?: string;
-  onPermissionsChange?: (permissions: PermissionsData) => void;
+  modules?: Array<{ moduleId: string; module: string }>;
+  permissions: PermissionsData | null;
+
+  onPermissionsChange: (permissions: PermissionsData) => void;
   isViewMode?: boolean;
+  initialOperations?: PermissionsData | null; // For VIEW/EDIT mode - data from getById
+  permissionData?: PermissionsData; // For CREATE mode - data from parent
 }
 
 export interface PermissionSectionProps {
@@ -51,23 +57,19 @@ export interface PermissionSectionProps {
   permissions: Permission[];
   moduleId: string;
   operation: string;
-  onPermissionChange: (
-    moduleId: string,
-    permissionId: string,
-    checked: boolean
-  ) => void;
+  onPermissionChange: (moduleId: string, permissionId: string, checked: boolean) => void;
   isViewMode?: boolean;
 }
 
-import { Module } from "src/api/services/module.service";
+import { Module } from 'src/api/services/module.service';
 
 export interface PermissionDetailsFormProps {
   modules: Module[];
   statuses: Array<{ id: string; label: string }>;
   modulesLoading: boolean;
   isViewMode?: boolean;
+  // setPermissionsData: (data: PermissionsData | null) => void;
 }
 
 // Form data type (re-exported from schema for convenience)
-export type { PermissionDetailsFormData } from "src/schemas/admin/permission.schema";
-
+export type { PermissionDetailsFormData } from 'src/schemas/admin/permission.schema';

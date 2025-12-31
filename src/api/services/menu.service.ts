@@ -1,8 +1,5 @@
-import { httpClient, ApiResponse } from "src/api";
+import { httpClient, ApiResponse, API_ENDPOINTS } from "src/api";
 import { VerticalNavItemsType } from "src/@core/layouts/types";
-
-const MENU_API_URL =
-  "https://ybr5obx5pj.execute-api.us-east-1.amazonaws.com/admin/menustructure/v1/get";
 
 export interface MenuStructureResponse {
   menuItems?: MenuItem[];
@@ -27,9 +24,9 @@ export interface MenuItem {
 export const MenuService = {
   getMenuStructure: async (): Promise<VerticalNavItemsType> => {
     try {
-      const responseData = (await httpClient.get(MENU_API_URL)) as unknown as
-        | ApiResponse<VerticalNavItemsType>
-        | VerticalNavItemsType;
+      const responseData = (await httpClient.get(
+        API_ENDPOINTS.MENU_GET_STRUCTURE
+      )) as unknown as ApiResponse<VerticalNavItemsType> | VerticalNavItemsType;
 
       let menuItems: VerticalNavItemsType = [];
 

@@ -1,7 +1,4 @@
-import { httpClient, ApiResponse } from "src/api";
-
-const MODULE_API_URL =
-  "https://ybr5obx5pj.execute-api.us-east-1.amazonaws.com/admin/module/v1/getall";
+import { httpClient, ApiResponse, API_ENDPOINTS } from "src/api";
 
 export interface Module {
   moduleId: string;
@@ -17,7 +14,9 @@ export interface ModuleResponse {
 export const ModuleService = {
   getAll: async (): Promise<ApiResponse<Module[]>> => {
     // httpClient interceptor already returns response.data, so we get the ModuleResponse directly
-    const response = await httpClient.get<any, ModuleResponse>(MODULE_API_URL);
+    const response = await httpClient.get<any, ModuleResponse>(
+      API_ENDPOINTS.MODULE_GET_ALL
+    );
     // The response is already in the correct format
     if (response.success && response.data) {
       return {
@@ -33,6 +32,7 @@ export const ModuleService = {
     };
   },
 };
+
 
 
 
